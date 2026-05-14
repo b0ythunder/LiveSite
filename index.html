@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MARA VOSS — Artist</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0b0b0b;
+      --cream: #e8e0d0;
+      --gold: #c9a84c;
+      --rust: #b54a2e;
+      --dim: #3a3630;
+      --text: #d4cbbf;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Cormorant Garamond', serif;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* Custom cursor */
+    .cursor {
+      position: fixed;
+      width: 10px; height: 10px;
+      background: var(--gold);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: transform 0.08s ease, width 0.2s, height 0.2s, background 0.2s;
+      mix-blend-mode: difference;
+    }
+    .cursor.grow { width: 40px; height: 40px; background: var(--cream); }
+
+    /* Grain overlay */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.08'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 1000;
+      opacity: 0.35;
+    }
+
+    /* NAV */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 1.5rem 4rem;
+      z-index: 100;
+      mix-blend-mode: normal;
+    }
+    .nav-logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.4rem;
+      letter-spacing: 0.25em;
+      color: var(--cream);
+      text-decoration: none;
+    }
+    .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+    .nav-links a {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--text);
+      text-decoration: none;
+      transition: color 0.3s;
+      opacity: 0.7;
+    }
+    .nav-links a:hover { color: var(--gold); opacity: 1; }
+
+    /* HERO */
+    #hero {
+      position: relative;
+      height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      overflow: hidden;
+    }
+    .hero-left {
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 0 4rem 6rem;
+    }
+    .hero-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.6rem;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 1.5rem;
+      opacity: 0;
+      animation: fadeUp 0.8s 0.3s forwards;
+    }
+    .hero-name {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(5rem, 10vw, 9rem);
+      line-height: 0.9;
+      color: var(--cream);
+      letter-spacing: 0.03em;
+      opacity: 0;
+      animation: fadeUp 0.9s 0.5s forwards;
+    }
+    .hero-name span { color: var(--gold); }
+    .hero-tagline {
+      font-size: 1.1rem;
+      font-style: italic;
+      font-weight: 300;
+      color: var(--text);
+      margin-top: 1.5rem;
+      max-width: 280px;
+      line-height: 1.6;
+      opacity: 0;
+      animation: fadeUp 0.9s 0.7s forwards;
+    }
+    .hero-cta {
+      margin-top: 2.5rem;
+      display: flex; gap: 1rem;
+      opacity: 0;
+      animation: fadeUp 0.9s 0.9s forwards;
+    }
+    .btn-primary {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      background: var(--gold);
+      color: var(--bg);
+      border: none;
+      padding: 0.9rem 2rem;
+      text-decoration: none;
+      display: inline-block;
+      transition: background 0.3s, color 0.3s;
+    }
+    .btn-primary:hover { background: var(--cream); }
+    .btn-outline {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--dim);
+      padding: 0.9rem 2rem;
+      text-decoration: none;
+      display: inline-block;
+      transition: border-color 0.3s, color 0.3s;
+    }
+    .btn-outline:hover { border-color: var(--gold); color: var(--gold); }
+
+    .hero-right {
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-img-wrapper {
+      position: absolute; inset: 0;
+      opacity: 0;
+      animation: fadeIn 1.2s 0.2s forwards;
+    }
+    /* Simulated artist photo using CSS art */
+    .hero-photo {
+      width: 100%; height: 100%;
+      background:
+        radial-gradient(ellipse at 40% 30%, #4a3520 0%, transparent 55%),
+        radial-gradient(ellipse at 60% 60%, #2a1f14 0%, transparent 50%),
+        linear-gradient(160deg, #1a1208 0%, #0b0b0b 100%);
+      position: relative;
+    }
+    .hero-photo::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(to right, var(--bg) 0%, transparent 30%);
+    }
+    .hero-overlay-text {
+      position: absolute;
+      bottom: 6rem; right: 3rem;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 9rem;
+      color: transparent;
+      -webkit-text-stroke: 1px var(--dim);
+      opacity: 0.3;
+      line-height: 1;
+      user-select: none;
+      opacity: 0;
+      animation: fadeIn 1s 1.2s forwards;
+    }
+    .scroll-indicator {
+      position: absolute;
+      bottom: 2.5rem; left: 50%;
+      transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+      opacity: 0;
+      animation: fadeIn 1s 1.5s forwards;
+    }
+    .scroll-indicator span {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.5rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--dim);
+    }
+    .scroll-line {
+      width: 1px; height: 40px;
+      background: linear-gradient(to bottom, var(--gold), transparent);
+      animation: scrollPulse 2s ease-in-out infinite;
+    }
+
+    /* SECTION SHARED */
+    section { padding: 8rem 4rem; position: relative; }
+    .section-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.6rem;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 1rem;
+    }
+    .section-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(3rem, 6vw, 5.5rem);
+      line-height: 1;
+      color: var(--cream);
+      letter-spacing: 0.02em;
+    }
+
+    /* ABOUT */
+    #about {
+      display: grid;
+      grid-template-columns: 1fr 1.4fr;
+      gap: 6rem;
+      align-items: center;
+      border-top: 1px solid var(--dim);
+    }
+    .about-quote {
+      font-size: clamp(1.6rem, 3vw, 2.4rem);
+      font-style: italic;
+      font-weight: 300;
+      line-height: 1.4;
+      color: var(--cream);
+    }
+    .about-quote em { color: var(--gold); font-style: normal; }
+    .about-body p {
+      font-size: 1rem;
+      line-height: 1.9;
+      color: var(--text);
+      font-weight: 300;
+      margin-bottom: 1.2rem;
+    }
+    .stat-row {
+      display: flex; gap: 3rem;
+      margin-top: 2.5rem;
+      padding-top: 2rem;
+      border-top: 1px solid var(--dim);
+    }
+    .stat { display: flex; flex-direction: column; gap: 0.3rem; }
+    .stat-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2.5rem;
+      color: var(--gold);
+      line-height: 1;
+    }
+    .stat-desc {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.6rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--dim);
+    }
+
+    /* DISCOGRAPHY */
+    #discography { border-top: 1px solid var(--dim); }
+    .disc-header { margin-bottom: 4rem; }
+    .albums-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+    }
+    .album-card {
+      position: relative;
+      aspect-ratio: 1;
+      overflow: hidden;
+      cursor: none;
+    }
+    .album-art {
+      width: 100%; height: 100%;
+      transition: transform 0.5s ease;
+    }
+    .album-card:hover .album-art { transform: scale(1.05); }
+    .album-1 { background: linear-gradient(135deg, #1a0a00 0%, #5c2d0a 40%, #c9a84c22 100%); }
+    .album-2 { background: linear-gradient(135deg, #0a1020 0%, #1e3a5f 50%, #4a7fa544 100%); }
+    .album-3 { background: linear-gradient(135deg, #100a0a 0%, #4a1515 50%, #b54a2e33 100%); }
+    .album-4 { background: linear-gradient(135deg, #050a05 0%, #1a3020 50%, #3a6a4044 100%); }
+    .album-5 { background: linear-gradient(135deg, #100810 0%, #3a1545 50%, #7a3a8a44 100%); }
+    .album-6 { background: linear-gradient(135deg, #080808 0%, #252525 50%, #50505044 100%); }
+
+    /* Vinyl ring decoration on albums */
+    .album-art::before {
+      content: '';
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 50%; height: 50%;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.05);
+      box-shadow: 0 0 0 8px rgba(255,255,255,0.03), 0 0 0 16px rgba(255,255,255,0.02);
+    }
+
+    .album-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(0,0,0,0.9) 0%, transparent 50%);
+      opacity: 0;
+      transition: opacity 0.4s;
+      display: flex; flex-direction: column;
+      justify-content: flex-end;
+      padding: 1.5rem;
+    }
+    .album-card:hover .album-overlay { opacity: 1; }
+    .album-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.4rem;
+      color: var(--cream);
+      letter-spacing: 0.05em;
+    }
+    .album-year {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.6rem;
+      letter-spacing: 0.2em;
+      color: var(--gold);
+    }
+
+    /* TOUR */
+    #tour { border-top: 1px solid var(--dim); }
+    .tour-header { margin-bottom: 4rem; }
+    .tour-list { display: flex; flex-direction: column; }
+    .tour-item {
+      display: grid;
+      grid-template-columns: 100px 1fr 1fr auto;
+      align-items: center;
+      padding: 1.8rem 0;
+      border-bottom: 1px solid var(--dim);
+      gap: 2rem;
+      transition: background 0.3s;
+    }
+    .tour-item:hover { background: rgba(201,168,76,0.04); }
+    .tour-date {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.6rem;
+      color: var(--gold);
+      line-height: 1;
+    }
+    .tour-date small {
+      display: block;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.55rem;
+      letter-spacing: 0.2em;
+      color: var(--dim);
+      margin-top: 0.2rem;
+    }
+    .tour-venue {
+      font-size: 1.1rem;
+      color: var(--cream);
+      font-weight: 400;
+    }
+    .tour-location {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--text);
+      opacity: 0.6;
+    }
+    .tour-ticket {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.6rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gold);
+      border: 1px solid var(--gold);
+      padding: 0.6rem 1.2rem;
+      text-decoration: none;
+      transition: background 0.3s, color 0.3s;
+      white-space: nowrap;
+    }
+    .tour-ticket:hover { background: var(--gold); color: var(--bg); }
+    .tour-ticket.sold-out {
+      color: var(--dim);
+      border-color: var(--dim);
+      pointer-events: none;
+    }
+
+    /* LISTEN */
+    #listen {
+      border-top: 1px solid var(--dim);
+      text-align: center;
+    }
+    .listen-inner { max-width: 700px; margin: 0 auto; }
+    .listen-inner .section-title { margin-bottom: 1rem; }
+    .listen-inner p {
+      font-size: 1.1rem;
+      font-style: italic;
+      font-weight: 300;
+      color: var(--text);
+      margin-bottom: 3rem;
+      line-height: 1.7;
+    }
+    .platform-links {
+      display: flex; flex-wrap: wrap;
+      gap: 1rem; justify-content: center;
+    }
+    .platform-link {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--text);
+      text-decoration: none;
+      border: 1px solid var(--dim);
+      padding: 0.9rem 1.8rem;
+      transition: border-color 0.3s, color 0.3s;
+    }
+    .platform-link:hover { border-color: var(--gold); color: var(--gold); }
+
+    /* FOOTER */
+    footer {
+      border-top: 1px solid var(--dim);
+      padding: 3rem 4rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .footer-logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.4rem;
+      letter-spacing: 0.25em;
+      color: var(--cream);
+    }
+    .social-links { display: flex; gap: 1.5rem; }
+    .social-links a {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.6rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--dim);
+      text-decoration: none;
+      transition: color 0.3s;
+    }
+    .social-links a:hover { color: var(--gold); }
+    .footer-copy {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.55rem;
+      color: var(--dim);
+      letter-spacing: 0.1em;
+    }
+
+    /* ANIMATIONS */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes scrollPulse {
+      0%, 100% { opacity: 0.4; transform: scaleY(1); }
+      50% { opacity: 1; transform: scaleY(1.1); }
+    }
+
+    /* Reveal on scroll */
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .reveal-delay-1 { transition-delay: 0.1s; }
+    .reveal-delay-2 { transition-delay: 0.2s; }
+    .reveal-delay-3 { transition-delay: 0.35s; }
+    .reveal-delay-4 { transition-delay: 0.5s; }
+  </style>
+</head>
+<body>
+
+  <div class="cursor" id="cursor"></div>
+
+  <!-- NAV -->
+  <nav>
+    <a class="nav-logo" href="#">Mara Voss</a>
+    <ul class="nav-links">
+      <li><a href="#about">About</a></li>
+      <li><a href="#discography">Music</a></li>
+      <li><a href="#tour">Tour</a></li>
+      <li><a href="#listen">Listen</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <section id="hero">
+    <div class="hero-left">
+      <p class="hero-label">Avant-folk &nbsp;/&nbsp; Berlin</p>
+      <h1 class="hero-name">Mara<br /><span>Voss</span></h1>
+      <p class="hero-tagline">Songs built from silence and the spaces grief leaves behind.</p>
+      <div class="hero-cta">
+        <a href="#listen" class="btn-primary">Listen Now</a>
+        <a href="#tour" class="btn-outline">Tour Dates</a>
+      </div>
+    </div>
+    <div class="hero-right">
+      <div class="hero-img-wrapper">
+        <div class="hero-photo"></div>
+      </div>
+      <div class="hero-overlay-text">MV</div>
+    </div>
+    <div class="scroll-indicator">
+      <span>Scroll</span>
+      <div class="scroll-line"></div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="about">
+    <div class="about-quote reveal">
+      <p class="section-label">About</p>
+      <blockquote>"I write songs the way<br />you pack a bag<br />before you <em>leave</em> someone."</blockquote>
+    </div>
+    <div class="about-body reveal reveal-delay-2">
+      <p>Mara Voss is a Berlin-based singer-songwriter and multi-instrumentalist whose music defies easy categorisation. Drawing from avant-folk, chamber pop, and the quieter corners of post-rock, her songs are architectural things — carefully constructed, then left to breathe.</p>
+      <p>Born in Freiburg and trained in classical violin at the Hochschule für Musik, she abandoned a conservatory career after a single transformative night at a Nico & Vinz concert. What followed was a decade of restless travelling, four studio albums, and a devoted following across Europe.</p>
+      <p>Her fourth record, <em>Winterhalter</em>, was named one of the finest releases of the year by several publications and earned her a support slot on a major European tour.</p>
+      <div class="stat-row">
+        <div class="stat">
+          <span class="stat-num">4</span>
+          <span class="stat-desc">Studio Albums</span>
+        </div>
+        <div class="stat">
+          <span class="stat-num">120K</span>
+          <span class="stat-desc">Monthly Listeners</span>
+        </div>
+        <div class="stat">
+          <span class="stat-num">9</span>
+          <span class="stat-desc">Countries Toured</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DISCOGRAPHY -->
+  <section id="discography">
+    <div class="disc-header">
+      <p class="section-label reveal">Discography</p>
+      <h2 class="section-title reveal reveal-delay-1">The Records</h2>
+    </div>
+    <div class="albums-grid">
+      <div class="album-card reveal">
+        <div class="album-art album-1"></div>
+        <div class="album-overlay">
+          <span class="album-title">Winterhalter</span>
+          <span class="album-year">2024 &nbsp;·&nbsp; 11 Tracks</span>
+        </div>
+      </div>
+      <div class="album-card reveal reveal-delay-1">
+        <div class="album-art album-2"></div>
+        <div class="album-overlay">
+          <span class="album-title">North of Reckoning</span>
+          <span class="album-year">2021 &nbsp;·&nbsp; 9 Tracks</span>
+        </div>
+      </div>
+      <div class="album-card reveal reveal-delay-2">
+        <div class="album-art album-3"></div>
+        <div class="album-overlay">
+          <span class="album-title">Redhouse</span>
+          <span class="album-year">2019 &nbsp;·&nbsp; 8 Tracks</span>
+        </div>
+      </div>
+      <div class="album-card reveal reveal-delay-1">
+        <div class="album-art album-4"></div>
+        <div class="album-overlay">
+          <span class="album-title">Elbe</span>
+          <span class="album-year">2017 &nbsp;·&nbsp; 10 Tracks</span>
+        </div>
+      </div>
+      <div class="album-card reveal reveal-delay-2">
+        <div class="album-art album-5"></div>
+        <div class="album-overlay">
+          <span class="album-title">Glass &amp; Ruin (EP)</span>
+          <span class="album-year">2015 &nbsp;·&nbsp; 5 Tracks</span>
+        </div>
+      </div>
+      <div class="album-card reveal reveal-delay-3">
+        <div class="album-art album-6"></div>
+        <div class="album-overlay">
+          <span class="album-title">Dormant (Live)</span>
+          <span class="album-year">2022 &nbsp;·&nbsp; 14 Tracks</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TOUR -->
+  <section id="tour">
+    <div class="tour-header">
+      <p class="section-label reveal">Live Dates</p>
+      <h2 class="section-title reveal reveal-delay-1">On The Road</h2>
+    </div>
+    <div class="tour-list">
+      <div class="tour-item reveal">
+        <div class="tour-date">22<small>May 2025</small></div>
+        <div class="tour-venue">Lido Berlin</div>
+        <div class="tour-location">Berlin, Germany</div>
+        <a href="#" class="tour-ticket">Get Tickets</a>
+      </div>
+      <div class="tour-item reveal reveal-delay-1">
+        <div class="tour-date">31<small>May 2025</small></div>
+        <div class="tour-venue">Paradiso Noord</div>
+        <div class="tour-location">Amsterdam, Netherlands</div>
+        <a href="#" class="tour-ticket">Get Tickets</a>
+      </div>
+      <div class="tour-item reveal reveal-delay-2">
+        <div class="tour-date">07<small>Jun 2025</small></div>
+        <div class="tour-venue">Café de la Danse</div>
+        <div class="tour-location">Paris, France</div>
+        <a href="#" class="tour-ticket sold-out">Sold Out</a>
+      </div>
+      <div class="tour-item reveal reveal-delay-3">
+        <div class="tour-date">14<small>Jun 2025</small></div>
+        <div class="tour-venue">Latitude Festival</div>
+        <div class="tour-location">Suffolk, UK</div>
+        <a href="#" class="tour-ticket">Get Tickets</a>
+      </div>
+      <div class="tour-item reveal reveal-delay-4">
+        <div class="tour-date">21<small>Jun 2025</small></div>
+        <div class="tour-venue">Sala Apolo</div>
+        <div class="tour-location">Barcelona, Spain</div>
+        <a href="#" class="tour-ticket">Get Tickets</a>
+      </div>
+      <div class="tour-item reveal">
+        <div class="tour-date">05<small>Jul 2025</small></div>
+        <div class="tour-venue">Primavera Sound</div>
+        <div class="tour-location">Porto, Portugal</div>
+        <a href="#" class="tour-ticket">Get Tickets</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- LISTEN -->
+  <section id="listen">
+    <div class="listen-inner">
+      <p class="section-label reveal">Stream</p>
+      <h2 class="section-title reveal reveal-delay-1">Listen Everywhere</h2>
+      <p class="reveal reveal-delay-2">Find Mara's music wherever you stream — or support her directly by picking up a record.</p>
+      <div class="platform-links reveal reveal-delay-3">
+        <a href="#" class="platform-link">Spotify</a>
+        <a href="#" class="platform-link">Apple Music</a>
+        <a href="#" class="platform-link">Bandcamp</a>
+        <a href="#" class="platform-link">YouTube Music</a>
+        <a href="#" class="platform-link">Tidal</a>
+        <a href="#" class="platform-link">Deezer</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-logo">Mara Voss</div>
+    <div class="social-links">
+      <a href="#">Instagram</a>
+      <a href="#">Twitter / X</a>
+      <a href="#">YouTube</a>
+      <a href="#">Press Kit</a>
+    </div>
+    <p class="footer-copy">&copy; 2025 Mara Voss. All rights reserved.</p>
+  </footer>
+
+  <script>
+    // Cursor
+    const cursor = document.getElementById('cursor');
+    document.addEventListener('mousemove', e => {
+      cursor.style.left = e.clientX + 'px';
+      cursor.style.top = e.clientY + 'px';
+    });
+    document.querySelectorAll('a, button, .album-card').forEach(el => {
+      el.addEventListener('mouseenter', () => cursor.classList.add('grow'));
+      el.addEventListener('mouseleave', () => cursor.classList.remove('grow'));
+    });
+
+    // Scroll reveal
+    const reveals = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) { e.target.classList.add('visible'); }
+      });
+    }, { threshold: 0.12 });
+    reveals.forEach(el => observer.observe(el));
+  </script>
+</body>
+</html>
